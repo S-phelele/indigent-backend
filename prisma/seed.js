@@ -21,7 +21,16 @@ const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-const PASSWORD = 'Demo@2026';
+/**
+ * The password every demo account shares.
+ *
+ * Published in this file, so it is only fit for a machine nobody else can reach.
+ * An instance other people can open (a test server for a colleague, say) must set
+ * DEMO_PASSWORD to something private first; in production the seed refuses to run
+ * without it. See docs/DRY-RUN.md.
+ */
+const DEFAULT_PASSWORD = 'Demo@2026';
+const PASSWORD = process.env.DEMO_PASSWORD || DEFAULT_PASSWORD;
 const DOMAIN = '@demo.local';
 
 const ACCOUNTS = [
@@ -49,6 +58,10 @@ const ACCOUNTS = [
 ];
 
 async function seed() {
+  // A published password on a production database is an open door.
+  if (process.env.NODE_ENV === 'production' && PASSWORD === DEFAULT_PASSWORD) {
+    throw new Error('Refusing to create demo accounts with the published password while NODE_ENV=production. Set DEMO_PASSWORD to a private value first.');
+  }
   const password = await bcrypt.hash(PASSWORD, 10);
 
   for (const account of ACCOUNTS) {
@@ -127,4 +140,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { ACCOUNTS, PASSWORD, DOMAIN, seed, remove };
+module.exports = { ACCOUNTS, PASSWORD, DEFAULT_PASSWORD, DOMAIN, seed, remove };

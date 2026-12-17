@@ -16,6 +16,8 @@
     "verifynow:smoke": "node scripts/verifynow-smoke.js",
     "demo:seed": "node scripts/seed-demo-staff.js",
     "demo:remove": "node scripts/seed-demo-staff.js --remove",
+    "demo:applications": "node scripts/seed-demo-applications.js",
+    "demo:applications:remove": "node scripts/seed-demo-applications.js --remove",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
